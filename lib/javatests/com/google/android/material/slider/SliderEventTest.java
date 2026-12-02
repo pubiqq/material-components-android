@@ -18,6 +18,7 @@ package com.google.android.material.slider;
 
 import com.google.android.material.test.R;
 
+import static android.os.Looper.getMainLooper;
 import static com.google.android.material.slider.SliderHelper.dragSliderBetweenValues;
 import static com.google.android.material.slider.SliderHelper.touchSliderAtValue;
 import static org.mockito.ArgumentMatchers.anyBoolean;
@@ -27,7 +28,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
-import static org.robolectric.annotation.LooperMode.Mode.LEGACY;
+import static org.robolectric.Shadows.shadowOf;
 
 import android.os.SystemClock;
 import androidx.appcompat.app.AppCompatActivity;
@@ -40,10 +41,8 @@ import org.junit.runner.RunWith;
 import org.mockito.AdditionalMatchers;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
-import org.robolectric.annotation.LooperMode;
 
 /** Tests for events of {@link com.google.android.material.slider.Slider} */
-@LooperMode(LEGACY)
 @RunWith(RobolectricTestRunner.class)
 public class SliderEventTest {
 
@@ -89,6 +88,7 @@ public class SliderEventTest {
   public void testSliderSingleClickCurrentPosition_ListenerShouldNotBeCalled() {
     // Lays out slider.
     helper.addContentView(activity);
+    shadowOf(getMainLooper()).idle();
 
     float currentValue = slider.getValue();
     // Click pressed.
@@ -104,6 +104,7 @@ public class SliderEventTest {
   public void testSliderSingleClickDifferentPosition_ListenerShouldBeCalled() {
     // Lays out slider.
     helper.addContentView(activity);
+    shadowOf(getMainLooper()).idle();
 
     // Click pressed.
     touchSliderAtValue(slider, SLIDER_VALUE_FROM + SLIDER_VALUE_RANGE / 2, MotionEvent.ACTION_DOWN);
@@ -127,6 +128,7 @@ public class SliderEventTest {
   public void testSliderDrag_ListenerShouldBeCalled() {
     // Lays out slider.
     helper.addContentView(activity);
+    shadowOf(getMainLooper()).idle();
 
     // Drag starts from one quarter to the left end to the middle.
     dragSliderBetweenValues(
@@ -143,6 +145,7 @@ public class SliderEventTest {
   public void testSliderSetValue_ListenerShouldBeCalledOnce() {
     // Lays out slider.
     helper.addContentView(activity);
+    shadowOf(getMainLooper()).idle();
 
     // Sets value twice.
     slider.setValue(SLIDER_VALUE_FROM + SLIDER_VALUE_RANGE / 2);
@@ -163,6 +166,7 @@ public class SliderEventTest {
 
     // Lays out slider.
     helper.addContentView(activity);
+    shadowOf(getMainLooper()).idle();
 
     // Verifies listener is not called again.
     verify(mockOnChangeListener, times(1))
@@ -184,6 +188,8 @@ public class SliderEventTest {
   @Test
   public void testSliderInScrollingContainer_userPerformsScroll_sliderIsNotUpdated() {
     helper.addContentView(activity);
+    shadowOf(getMainLooper()).idle();
+
     helper.simulateScrollableContainer(true);
 
     slider.dispatchTouchEvent(
@@ -226,6 +232,8 @@ public class SliderEventTest {
   @Test
   public void testSliderInScrollingContainer_userPerformsTap_sliderIsUpdated() {
     helper.addContentView(activity);
+    shadowOf(getMainLooper()).idle();
+
     helper.simulateScrollableContainer(true);
     float value = 40f;
 

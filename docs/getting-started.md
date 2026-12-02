@@ -98,9 +98,9 @@ In order to use the latest versions of Material Components for Android and the
 AndroidX Jetpack libraries, you will have to install the latest version of
 Android Studio and update your app to meet the following requirements:
 
--   `compileSdkVersion` -> `35` or later (see the
-    [Android 15 app migration guide](https://developer.android.com/about/versions/15/migration))
--   `minSdkVersion` -> `21` or later
+-   `compileSdkVersion` -> `36` or later (see the
+    [Android 16 app migration guide](https://developer.android.com/about/versions/16/migration))
+-   `minSdkVersion` -> `23` or later
 
 ### 4. Java 8 compilation
 

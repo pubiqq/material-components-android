@@ -17,9 +17,9 @@ allprojects {
 }
 
 ext {
-  compileSdkVersion = 35
+  compileSdkVersion = 36
   minSdkVersion = 23
-  targetSdkVersion = 35
+  targetSdkVersion = 36
 
   // Enforce the use of prebuilt dependencies in all sub-projects. This is
   // required for the doclava dependency.
@@ -86,6 +86,8 @@ subprojects {
     forkEvery = 80
     maxHeapSize = "2048m"
     minHeapSize = "1024m"
+
+    jvmArgs '--add-opens', 'java.base/jdk.internal.access=ALL-UNNAMED'
   }
 }
 

@@ -18,6 +18,7 @@ package com.google.android.material.slider;
 
 import com.google.android.material.test.R;
 
+import static android.os.Looper.getMainLooper;
 import static com.google.android.material.slider.SliderHelper.calculateXPositionFromValue;
 import static com.google.android.material.slider.SliderHelper.dragSliderBetweenValues;
 import static com.google.android.material.slider.SliderHelper.endSliderDragBetweenValues;
@@ -25,7 +26,7 @@ import static com.google.android.material.slider.SliderHelper.startSliderDragBet
 import static com.google.android.material.slider.SliderHelper.touchSliderAtValue;
 import static com.google.common.truth.Truth.assertThat;
 import static junit.framework.TestCase.assertTrue;
-import static org.robolectric.annotation.LooperMode.Mode.LEGACY;
+import static org.robolectric.Shadows.shadowOf;
 
 import androidx.appcompat.app.AppCompatActivity;
 import android.view.MotionEvent;
@@ -36,10 +37,8 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
-import org.robolectric.annotation.LooperMode;
 
 /** Tests for touch handling of {@link Slider} */
-@LooperMode(LEGACY)
 @RunWith(RobolectricTestRunner.class)
 public class SliderTouchTest {
   private static final float SLIDER_VALUE_FROM = 0f;
@@ -63,6 +62,7 @@ public class SliderTouchTest {
     slider.setStepSize(VALUE_SMALL_DIFF);
 
     helper.addContentView(activity);
+    shadowOf(getMainLooper()).idle();
   }
 
   @Before

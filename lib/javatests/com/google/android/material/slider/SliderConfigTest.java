@@ -17,7 +17,8 @@ package com.google.android.material.slider;
 
 import com.google.android.material.test.R;
 
-import static org.robolectric.annotation.LooperMode.Mode.LEGACY;
+import static android.os.Looper.getMainLooper;
+import static org.robolectric.Shadows.shadowOf;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.test.core.app.ApplicationProvider;
@@ -31,10 +32,8 @@ import org.robolectric.ParameterizedRobolectricTestRunner;
 import org.robolectric.ParameterizedRobolectricTestRunner.Parameter;
 import org.robolectric.ParameterizedRobolectricTestRunner.Parameters;
 import org.robolectric.Robolectric;
-import org.robolectric.annotation.LooperMode;
 
 /** Tests for {@link com.google.android.material.slider.Slider}. */
-@LooperMode(LEGACY)
 @RunWith(ParameterizedRobolectricTestRunner.class)
 public class SliderConfigTest {
 
@@ -186,5 +185,6 @@ public class SliderConfigTest {
 
     // Force the slider to do the validation.
     activity.setContentView(slider);
+    shadowOf(getMainLooper()).idle();
   }
 }

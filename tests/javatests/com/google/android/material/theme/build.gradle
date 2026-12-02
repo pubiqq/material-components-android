@@ -39,7 +39,7 @@ android {
     testApplicationId "com.google.android.material.tests"
     testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     minSdkVersion 23
-    targetSdkVersion 35
+    targetSdkVersion 36
   }
 
   targetProjectPath getTransformedProjectPath('testing/java/com/google/android/material/testapp/theme')

@@ -27,6 +27,6 @@ android {
   }
   defaultConfig {
     minSdkVersion 23
-    targetSdkVersion 35
+    targetSdkVersion 36
   }
 }
