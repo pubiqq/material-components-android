@@ -114,9 +114,9 @@ for more information on Java 8 support and how to enable it for your app.
 You need to make sure your project is built with the following minimum
 requirements, in order to support the latest build features such as XML `macro`:
 
--   [Gradle version 8.9](https://developer.android.com/studio/releases/gradle-plugin#updating-gradle)
--   [Android Gradle Plugin (AGP) version 8.7.3](https://developer.android.com/studio/releases/gradle-plugin#updating-gradle)
--   [Android Studio Ladybug, version 2024.2.1](https://developer.android.com/studio/releases/gradle-plugin#android_gradle_plugin_and_android_studio_compatibility)
+-   [Gradle version 8.14.8](https://developer.android.com/studio/releases/gradle-plugin#updating-gradle)
+-   [Android Gradle Plugin (AGP) version 8.13.2](https://developer.android.com/studio/releases/gradle-plugin#updating-gradle)
+-   [Android Studio Narwhal 3 Feature Drop, version 2025.1.3](https://developer.android.com/studio/releases/gradle-plugin#android_gradle_plugin_and_android_studio_compatibility)
 
 ### 6. `AppCompatActivity`
 
