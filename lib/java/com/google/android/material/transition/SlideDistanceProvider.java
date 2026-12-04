@@ -129,11 +129,11 @@ public final class SlideDistanceProvider implements VisibilityAnimatorProvider {
     final float originalY = view.getTranslationY();
     switch (slideEdge) {
       case Gravity.LEFT:
-        return createTranslationXAnimator(view, originalX + slideDistance, originalX, originalX);
+        return createTranslationXAnimator(view, originalX - slideDistance, originalX, originalX);
       case Gravity.TOP:
         return createTranslationYAnimator(view, originalY - slideDistance, originalY, originalY);
       case Gravity.RIGHT:
-        return createTranslationXAnimator(view, originalX - slideDistance, originalX, originalX);
+        return createTranslationXAnimator(view, originalX + slideDistance, originalX, originalX);
       case Gravity.BOTTOM:
         return createTranslationYAnimator(view, originalY + slideDistance, originalY, originalY);
       case Gravity.START:
@@ -159,11 +159,11 @@ public final class SlideDistanceProvider implements VisibilityAnimatorProvider {
     final float originalY = view.getTranslationY();
     switch (slideEdge) {
       case Gravity.LEFT:
-        return createTranslationXAnimator(view, originalX, originalX - slideDistance, originalX);
+        return createTranslationXAnimator(view, originalX, originalX + slideDistance, originalX);
       case Gravity.TOP:
         return createTranslationYAnimator(view, originalY, originalY + slideDistance, originalY);
       case Gravity.RIGHT:
-        return createTranslationXAnimator(view, originalX, originalX + slideDistance, originalX);
+        return createTranslationXAnimator(view, originalX, originalX - slideDistance, originalX);
       case Gravity.BOTTOM:
         return createTranslationYAnimator(view, originalY, originalY - slideDistance, originalY);
       case Gravity.START:
