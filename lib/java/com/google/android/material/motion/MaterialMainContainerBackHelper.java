@@ -91,7 +91,7 @@ public class MaterialMainContainerBackHelper extends MaterialBackAnimationHelper
 
   @VisibleForTesting
   public void startBackProgress(float touchY, @Nullable View collapsedView) {
-    initialHideToClipBounds = ViewUtils.calculateRectFromBounds(view);
+    initialHideToClipBounds = new Rect(0, 0, view.getWidth(), view.getHeight());
     if (collapsedView != null) {
       initialHideFromClipBounds = ViewUtils.calculateOffsetRectFromBounds(view, collapsedView);
     }

@@ -725,7 +725,7 @@ class SearchViewAnimationHelper {
       Rect toClipBounds =
           initialHideToClipBounds != null
               ? initialHideToClipBounds
-              : ViewUtils.calculateRectFromBounds(searchView);
+              : new Rect(0, 0, rootView.getWidth(), rootView.getHeight());
       Rect fromClipBounds =
           initialHideFromClipBounds != null
               ? initialHideFromClipBounds

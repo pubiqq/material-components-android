@@ -77,7 +77,7 @@ public class ClippableRoundedCornerLayout extends FrameLayout {
   }
 
   public void updateCornerRadii(@NonNull float[] cornerRadii) {
-    updateClipBoundsAndCornerRadii(getLeft(), getTop(), getRight(), getBottom(), cornerRadii);
+    updateClipBoundsAndCornerRadii(0, 0, getWidth(), getHeight(), cornerRadii);
   }
 
   public void updateClipBoundsAndCornerRadii(@NonNull Rect rect, @NonNull float[] cornerRadii) {
