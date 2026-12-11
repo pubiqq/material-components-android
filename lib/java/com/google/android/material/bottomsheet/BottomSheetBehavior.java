@@ -719,11 +719,10 @@ public class BottomSheetBehavior<V extends View> extends CoordinatorLayout.Behav
         // Only intercept nested scrolling events here if the view not being moved by the
         // ViewDragHelper.
         if (state != STATE_SETTLING) {
-          if (currentTouchedScrollChildRef.get() != null) {
+          if (currentTouchedScrollChildRef.get() != null
+              && !isTouchingDragHandle(parent, initialX, initialY)) {
             activePointerId = event.getPointerId(event.getActionIndex());
-            if (!isTouchingDragHandle(parent, initialX, initialY)) {
-              touchingScrollingChild = true;
-            }
+            touchingScrollingChild = true;
           }
         }
         ignoreEvents =
@@ -1753,6 +1752,7 @@ public class BottomSheetBehavior<V extends View> extends CoordinatorLayout.Behav
 
   private void reset() {
     activePointerId = ViewDragHelper.INVALID_POINTER;
+    touchingScrollingChild = false;
     initialY = INVALID_POSITION;
     currentTouchedScrollChildRef = null;
     if (velocityTracker != null) {
