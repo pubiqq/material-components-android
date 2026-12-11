@@ -1448,7 +1448,7 @@ public final class MaterialContainerTransform extends Transition {
           progressThresholds.shapeMask);
 
       // Calculate current elevation and set up shadow layer
-      currentElevation = lerp(startElevation, endElevation, progress);
+      currentElevation = lerp(startElevation, endElevation, 0f, 1f, progress);
       float dxMultiplier = calculateElevationDxMultiplier(currentMaskBounds, displayWidth);
       float dyMultiplier = calculateElevationDyMultiplier(currentMaskBounds, displayHeight);
       float currentElevationDx = (int) (currentElevation * dxMultiplier);
