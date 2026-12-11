@@ -1366,7 +1366,10 @@ public final class MaterialContainerTransform extends Transition {
       this.progress = progress;
 
       // Fade in/out scrim over non-shared elements
-      scrimPaint.setAlpha((int) (entering ? lerp(0, 255, progress) : lerp(255, 0, progress)));
+      scrimPaint.setAlpha(
+          entering
+              ? lerp(0, 255, 0f, 1f, progress)
+              : lerp(255, 0, 0f, 1f, progress));
 
       // Calculate position based on motion path
       motionPathMeasure.getPosTan(motionPathLength * progress, motionPathPosition, null);
