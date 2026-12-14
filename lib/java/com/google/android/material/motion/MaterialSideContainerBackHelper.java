@@ -178,7 +178,9 @@ public class MaterialSideContainerBackHelper extends MaterialBackAnimationHelper
       ViewGroup viewGroup = (ViewGroup) view;
       for (int i = 0; i < viewGroup.getChildCount(); i++) {
         View childView = viewGroup.getChildAt(i);
-        cancelAnimatorSet.playTogether(ObjectAnimator.ofFloat(childView, View.SCALE_Y, 1));
+        cancelAnimatorSet.playTogether(
+            ObjectAnimator.ofFloat(childView, View.SCALE_X, 1),
+            ObjectAnimator.ofFloat(childView, View.SCALE_Y, 1));
       }
     }
 
