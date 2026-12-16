@@ -210,6 +210,17 @@ public class ThemeTest {
           .addAll(MATERIAL_NON_BRIDGE_WIDGET_STYLE_ATTRIBUTES)
           .build();
 
+  private static final ImmutableList<Integer> MATERIAL_BRIDGE_SHAPE_ATTRIBUTES =
+      ImmutableList.of(
+          R.attr.shapeAppearanceSmallComponent,
+          R.attr.shapeAppearanceMediumComponent,
+          R.attr.shapeAppearanceLargeComponent);
+
+  private static final ImmutableList<Integer> MATERIAL_FULL_SHAPE_ATTRIBUTES =
+      ImmutableList.<Integer>builder()
+          .addAll(MATERIAL_BRIDGE_SHAPE_ATTRIBUTES)
+          .build();
+
   /**
    * These are all the attributes where the light bridge theme should match the light full theme and
    * the dark bridge theme should match the dark full theme.
@@ -218,6 +229,7 @@ public class ThemeTest {
       ImmutableList.<Integer>builder()
           .addAll(MATERIAL_BRIDGE_COLOR_ATTRIBUTES)
           .addAll(MATERIAL_BRIDGE_WIDGET_STYLE_ATTRIBUTES)
+          .addAll(MATERIAL_BRIDGE_SHAPE_ATTRIBUTES)
           .addAll(MATERIAL_MOTION_ATTRIBUTES)
           .addAll(DEPRECATED_TYPOGRAPHY_ATTRIBUTES)
           .build();
@@ -230,6 +242,7 @@ public class ThemeTest {
       ImmutableList.<Integer>builder()
           .addAll(MATERIAL_FULL_COLOR_ATTRIBUTES)
           .addAll(MATERIAL_MOTION_ATTRIBUTES)
+          .addAll(MATERIAL_FULL_SHAPE_ATTRIBUTES)
           .addAll(MATERIAL_COMMON_WIDGET_STYLE_ATTRIBUTES)
           .build();
 
@@ -488,7 +501,7 @@ public class ThemeTest {
           R.attr.shapeCornerSizeMedium,
           R.attr.shapeCornerSizeLarge,
           R.attr.shapeCornerSizeLargeIncreased,
-          R.attr.shapeCornerSizeExtraExtraLarge,
+          R.attr.shapeCornerSizeExtraLarge,
           R.attr.shapeCornerSizeExtraLargeIncreased,
           R.attr.shapeCornerSizeExtraExtraLarge,
           R.attr.shapeAppearanceCornerExtraSmall,
@@ -498,11 +511,18 @@ public class ThemeTest {
           R.attr.shapeAppearanceCornerLargeIncreased,
           R.attr.shapeAppearanceCornerExtraLarge,
           R.attr.shapeAppearanceCornerExtraLargeIncreased,
+          R.attr.shapeAppearanceCornerExtraExtraLarge,
           R.attr.listItemShapeAppearanceFirst,
           R.attr.listItemShapeAppearanceLast,
           R.attr.listItemShapeAppearanceMiddle,
           R.attr.listItemShapeAppearanceSingle,
           R.attr.listItemShapeAppearanceChecked);
+
+  private static final ImmutableList<Integer> M3_FULL_SHAPE_ATTRIBUTES =
+      ImmutableList.<Integer>builder()
+          .addAll(MATERIAL_FULL_SHAPE_ATTRIBUTES)
+          .addAll(M3_SHAPE_ATTRIBUTES)
+          .build();
 
   /**
    * These are all the attributes where full themes should match {@code Theme.Material3.Light} or
@@ -512,9 +532,9 @@ public class ThemeTest {
       ImmutableList.<Integer>builder()
           .addAll(M3_FULL_COLOR_ATTRIBUTES)
           .addAll(M3_FULL_TYPOGRAPHY_ATTRIBUTES)
+          .addAll(M3_FULL_SHAPE_ATTRIBUTES)
           .addAll(M3_FULL_MOTION_ATTRIBUTES)
           .addAll(M3_COMMON_WIDGET_STYLE_ATTRIBUTES)
-          .addAll(M3_SHAPE_ATTRIBUTES)
           .build();
 
   @Parameters(name = "{0}")
@@ -638,16 +658,18 @@ public class ThemeTest {
                 R.style.Theme_Material3_Dark,
                 R.style.Theme_Material3_Light,
                 M3_FULL_TYPOGRAPHY_ATTRIBUTES))
+        // Compare M3 Light and Dark themes - they should have the same shape styles.
+        .addAll(
+            createTestData(
+                R.style.Theme_Material3_Dark,
+                R.style.Theme_Material3_Light,
+                M3_FULL_SHAPE_ATTRIBUTES))
         // Compare M3 Light and Dark themes - they should have the same motion styles.
         .addAll(
             createTestData(
                 R.style.Theme_Material3_Dark,
                 R.style.Theme_Material3_Light,
                 M3_FULL_MOTION_ATTRIBUTES))
-        // Compare M3 Light and Dark themes - they should have the same shape styles.
-        .addAll(
-            createTestData(
-                R.style.Theme_Material3_Dark, R.style.Theme_Material3_Light, M3_SHAPE_ATTRIBUTES))
         .build();
   }
 
