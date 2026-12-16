@@ -90,8 +90,12 @@ public final class QuantizerWu implements Quantizer {
       momentsR[index] += (red * count);
       momentsG[index] += (green * count);
       momentsB[index] += (blue * count);
-      moments[index] += (count * ((red * red) + (green * green) + (blue * blue)));
+      moments[index] += (sumOfSquares(red, green, blue) * count);
     }
+  }
+
+  private static double sumOfSquares(int x, int y, int z) {
+    return (double) x * x + (double) y * y + (double) z * z;
   }
 
   void createMoments() {
@@ -203,9 +207,9 @@ public final class QuantizerWu implements Quantizer {
             + moments[getIndex(cube.r0, cube.g0, cube.b1)]
             - moments[getIndex(cube.r0, cube.g0, cube.b0)];
 
-    int hypotenuse = dr * dr + dg * dg + db * db;
+    double hypotenuse = sumOfSquares(dr, dg, db);
     int volume = volume(cube, weights);
-    return xx - (hypotenuse / ((double) volume));
+    return xx - hypotenuse / volume;
   }
 
   Boolean cut(Box one, Box two) {
@@ -296,7 +300,7 @@ public final class QuantizerWu implements Quantizer {
         continue;
       }
 
-      double tempNumerator = halfR * halfR + halfG * halfG + halfB * halfB;
+      double tempNumerator = sumOfSquares(halfR, halfG, halfB);
       double tempDenominator = halfW;
       double temp = tempNumerator / tempDenominator;
 
@@ -308,7 +312,7 @@ public final class QuantizerWu implements Quantizer {
         continue;
       }
 
-      tempNumerator = halfR * halfR + halfG * halfG + halfB * halfB;
+      tempNumerator = sumOfSquares(halfR, halfG, halfB);
       tempDenominator = halfW;
       temp += (tempNumerator / tempDenominator);
 
