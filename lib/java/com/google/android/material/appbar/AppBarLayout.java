@@ -1935,7 +1935,8 @@ public class AppBarLayout extends LinearLayout implements CoordinatorLayout.Atta
             // If the view is set only exit until it is collapsed, we'll abide by that
             snapBottom += offsetChild.getMinimumHeight();
           } else if (checkFlag(
-              flags, LayoutParams.FLAG_QUICK_RETURN | LayoutParams.SCROLL_FLAG_ENTER_ALWAYS)) {
+              flags,
+              LayoutParams.FLAG_QUICK_RETURN | LayoutParams.SCROLL_FLAG_ENTER_ALWAYS_COLLAPSED)) {
             // If it's set to always enter collapsed, it actually has two states. We
             // select the state and then snap within the state
             final int seam = snapBottom + offsetChild.getMinimumHeight();
