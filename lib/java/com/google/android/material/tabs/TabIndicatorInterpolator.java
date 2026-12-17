@@ -77,7 +77,7 @@ abstract class TabIndicatorInterpolator {
     int contentLeftBounds = tabViewCenterX - (tabViewContentWidth / 2);
     int contentTopBounds = tabViewCenterY - (tabViewContentHeight / 2);
     int contentRightBounds = tabViewCenterX + (tabViewContentWidth / 2);
-    int contentBottomBounds = tabViewCenterY + (tabViewCenterX / 2);
+    int contentBottomBounds = tabViewCenterY + (tabViewContentHeight / 2);
 
     return new RectF(contentLeftBounds, contentTopBounds, contentRightBounds, contentBottomBounds);
   }
