@@ -704,6 +704,11 @@ public class CollapsingToolbarLayout extends FrameLayout {
 
     updateTitleFromToolbarIfNeeded();
 
+    // Reset the extra heights calculated in the previous measure pass.
+    extraHeightForTitles = 0;
+    extraMultilineTitleHeight = 0;
+    extraMultilineSubtitleHeight = 0;
+
     final boolean hasTitle = hasTitle();
     final boolean hasSubtitle = hasSubtitle();
     if (collapsingTitleEnabled && (hasTitle || hasSubtitle)) {
@@ -1838,6 +1843,7 @@ public class CollapsingToolbarLayout extends FrameLayout {
   public void setMaxLines(int maxLines) {
     collapsingTitleHelper.setExpandedMaxLines(maxLines);
     collapsingSubtitleHelper.setExpandedMaxLines(maxLines);
+    requestLayout();
   }
 
   /** Gets the maximum number of lines to display in the expanded state. Experimental Feature. */
