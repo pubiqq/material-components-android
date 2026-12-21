@@ -534,6 +534,7 @@ public class CollapsingToolbarLayout extends FrameLayout {
   protected void onConfigurationChanged(@NonNull Configuration newConfig) {
     super.onConfigurationChanged(newConfig);
     collapsingTitleHelper.maybeUpdateFontWeightAdjustment(newConfig);
+    collapsingSubtitleHelper.maybeUpdateFontWeightAdjustment(newConfig);
 
     // When the orientation changes with extra multiline height enabled and when collapsed, there
     // can be an issue where the offset/scroll state is invalid due to the number of lines of text
@@ -703,24 +704,23 @@ public class CollapsingToolbarLayout extends FrameLayout {
 
     updateTitleFromToolbarIfNeeded();
 
-    if (collapsingTitleEnabled && !TextUtils.isEmpty(collapsingTitleHelper.getText())) {
+    final boolean hasTitle = hasTitle();
+    final boolean hasSubtitle = hasSubtitle();
+    if (collapsingTitleEnabled && (hasTitle || hasSubtitle)) {
       final int originalHeight = getMeasuredHeight();
       // Need to update title and bounds in order to calculate line count and text height.
       updateTextBounds(0, 0, getMeasuredWidth(), originalHeight, /* forceRecalculate= */ true);
 
       // Calculates the extra height needed for the contents of the collapsing toolbar, if needed.
-      int expectedHeight =
-          (int)
-              (topInsetApplied
-                  + expandedMarginTop
-                  + collapsingTitleHelper.getExpandedTextFullSingleLineHeight()
-                  + (TextUtils.isEmpty(collapsingSubtitleHelper.getText())
-                      ? 0
-                      : expandedTitleSpacing
-                          + collapsingSubtitleHelper.getExpandedTextFullSingleLineHeight())
-                  + expandedMarginBottom);
+      final float expectedHeight = topInsetApplied
+          + expandedMarginTop
+          + (hasTitle ? collapsingTitleHelper.getExpandedTextFullSingleLineHeight() : 0)
+          + (hasTitle && hasSubtitle ? expandedTitleSpacing : 0)
+          + (hasSubtitle ? collapsingSubtitleHelper.getExpandedTextFullSingleLineHeight() : 0)
+          + expandedMarginBottom;
+
       if (expectedHeight > originalHeight) {
-        extraHeightForTitles = expectedHeight - originalHeight;
+        extraHeightForTitles = (int) (expectedHeight - originalHeight);
       } else {
         extraHeightForTitles = 0;
       }
@@ -778,11 +778,21 @@ public class CollapsingToolbarLayout extends FrameLayout {
     // dynamically. If the height changes while the view is collapsed, we need to ensure that the
     // AppBarLayout updates its collapse state to match the new height, otherwise it may try to
     // scroll to an invalid offset based on the old height.
+    final boolean isTitleMultiline = collapsingTitleHelper.getExpandedMaxLines() > 1;
+    final boolean isSubtitleMultiline = collapsingSubtitleHelper.getExpandedMaxLines() > 1;
     if (extraMultilineHeightEnabled
-        && collapsingTitleHelper.getExpandedMaxLines() > 1
+        && (isTitleMultiline || isSubtitleMultiline)
         && collapsingTitleHelper.getExpansionFraction() == 1f) {
       maybeSetPendingActionCollapsed();
     }
+  }
+
+  private boolean hasTitle() {
+    return !TextUtils.isEmpty(collapsingTitleHelper.getText());
+  }
+
+  private boolean hasSubtitle() {
+    return !TextUtils.isEmpty(collapsingSubtitleHelper.getText());
   }
 
   @Override
@@ -836,41 +846,53 @@ public class CollapsingToolbarLayout extends FrameLayout {
         updateCollapsedBounds(isRtl);
 
         // Update the expanded bounds
-        final int titleBoundsLeft = isRtl ? expandedMarginEnd : expandedMarginStart;
-        final int titleBoundsTop = tmpRect.top + expandedMarginTop;
-        final int titleBoundsRight =
+        final int textBoundsLeft = isRtl ? expandedMarginEnd : expandedMarginStart;
+        final int textBoundsTop = tmpRect.top + expandedMarginTop;
+        final int textBoundsRight =
             right - left - (isRtl ? expandedMarginStart : expandedMarginEnd);
-        final int titleBoundsBottom = bottom - top - expandedMarginBottom;
-        if (TextUtils.isEmpty(collapsingSubtitleHelper.getText())) {
-          collapsingTitleHelper.setExpandedBounds(
-              titleBoundsLeft, titleBoundsTop, titleBoundsRight, titleBoundsBottom);
+        final int textBoundsBottom = bottom - top - expandedMarginBottom;
 
-          // Now recalculate using the new bounds
-          collapsingTitleHelper.recalculate(forceRecalculate);
-        } else {
+        final boolean hasTitle = hasTitle();
+        final boolean hasSubtitle = hasSubtitle();
+
+        if (hasTitle && hasSubtitle) {
+          final int titleBoundsBottom = (int) (textBoundsBottom
+              - (collapsingSubtitleHelper.getExpandedTextFullSingleLineHeight()
+                + extraMultilineSubtitleHeight)
+              - expandedTitleSpacing);
+
+          final int subtitleBoundsTop = (int) (textBoundsTop
+              + (collapsingTitleHelper.getExpandedTextFullSingleLineHeight()
+                + extraMultilineTitleHeight)
+              + expandedTitleSpacing);
+
           collapsingTitleHelper.setExpandedBounds(
-              titleBoundsLeft,
-              titleBoundsTop,
-              titleBoundsRight,
-              (int)
-                  (titleBoundsBottom
-                      - (collapsingSubtitleHelper.getExpandedTextFullSingleLineHeight()
-                          + extraMultilineSubtitleHeight)
-                      - expandedTitleSpacing),
-              /* alignBaselineAtBottom= */ false);
-          collapsingSubtitleHelper.setExpandedBounds(
-              titleBoundsLeft,
-              (int)
-                  (titleBoundsTop
-                      + (collapsingTitleHelper.getExpandedTextFullSingleLineHeight()
-                          + extraMultilineTitleHeight)
-                      + expandedTitleSpacing),
-              titleBoundsRight,
+              textBoundsLeft,
+              textBoundsTop,
+              textBoundsRight,
               titleBoundsBottom,
               /* alignBaselineAtBottom= */ false);
+          collapsingSubtitleHelper.setExpandedBounds(
+              textBoundsLeft,
+              subtitleBoundsTop,
+              textBoundsRight,
+              textBoundsBottom,
+              /* alignBaselineAtBottom= */ false);
 
           // Now recalculate using the new bounds
           collapsingTitleHelper.recalculate(forceRecalculate);
+          collapsingSubtitleHelper.recalculate(forceRecalculate);
+        } else if (hasTitle) {
+          collapsingTitleHelper.setExpandedBounds(
+              textBoundsLeft, textBoundsTop, textBoundsRight, textBoundsBottom);
+
+          // Now recalculate using the new bounds
+          collapsingTitleHelper.recalculate(forceRecalculate);
+        } else if (hasSubtitle) {
+          collapsingSubtitleHelper.setExpandedBounds(
+              textBoundsLeft, textBoundsTop, textBoundsRight, textBoundsBottom);
+
+          // Now recalculate using the new bounds
           collapsingSubtitleHelper.recalculate(forceRecalculate);
         }
       }
@@ -920,51 +942,61 @@ public class CollapsingToolbarLayout extends FrameLayout {
       titleMarginTop = 0;
       titleMarginBottom = 0;
     }
-    final int titleBoundsLeft = tmpRect.left + (isRtl ? titleMarginEnd : titleMarginStart);
-    final int titleBoundsRight = tmpRect.right - (isRtl ? titleMarginStart : titleMarginEnd);
-    final int titleBoundsTop = tmpRect.top + maxOffset + titleMarginTop;
-    final int titleBoundsBottom = tmpRect.bottom + maxOffset - titleMarginBottom;
-    final int titleBoundsBottomWithSubtitle =
-        (int) (titleBoundsBottom - collapsingSubtitleHelper.getCollapsedFullSingleLineHeight());
-    final int subtitleBoundsTop = (int) (titleBoundsTop + collapsingTitleHelper.getCollapsedFullSingleLineHeight());
+    final int textBoundsLeft = tmpRect.left + (isRtl ? titleMarginEnd : titleMarginStart);
+    final int textBoundsRight = tmpRect.right - (isRtl ? titleMarginStart : titleMarginEnd);
+    final int textBoundsTop = tmpRect.top + maxOffset + titleMarginTop;
+    final int textBoundsBottom = tmpRect.bottom + maxOffset - titleMarginBottom;
+
+    final int titleBoundsBottom =
+        (int) (textBoundsBottom - collapsingSubtitleHelper.getCollapsedFullSingleLineHeight());
+    final int subtitleBoundsTop =
+        (int) (textBoundsTop + collapsingTitleHelper.getCollapsedFullSingleLineHeight());
+
+    final boolean hasTitle = hasTitle();
+    final boolean hasSubtitle = hasSubtitle();
 
     // Setting the valid collapsed bounds that text can be displayed in
-    if (TextUtils.isEmpty(collapsingSubtitleHelper.getText())) {
+    if (hasTitle && hasSubtitle) {
       collapsingTitleHelper.setCollapsedBounds(
-          titleBoundsLeft, titleBoundsTop, titleBoundsRight, titleBoundsBottom);
-    } else {
-      collapsingTitleHelper.setCollapsedBounds(
-          titleBoundsLeft,
-          titleBoundsTop,
-          titleBoundsRight,
-          titleBoundsBottomWithSubtitle);
-      collapsingSubtitleHelper.setCollapsedBounds(
-          titleBoundsLeft,
-          subtitleBoundsTop,
-          titleBoundsRight,
+          textBoundsLeft,
+          textBoundsTop,
+          textBoundsRight,
           titleBoundsBottom);
+      collapsingSubtitleHelper.setCollapsedBounds(
+          textBoundsLeft,
+          subtitleBoundsTop,
+          textBoundsRight,
+          textBoundsBottom);
+    } else if (hasTitle) {
+      collapsingTitleHelper.setCollapsedBounds(
+          textBoundsLeft, textBoundsTop, textBoundsRight, textBoundsBottom);
+    } else if (hasSubtitle) {
+      collapsingSubtitleHelper.setCollapsedBounds(
+          textBoundsLeft, textBoundsTop, textBoundsRight, textBoundsBottom);
     }
 
     // If the collapsed title gravity should be using the whole collapsing toolbar layout instead of
     // the dummy layout, we should set the collapsed bounds for offsets.
     if (collapsedTitleGravityMode == COLLAPSED_TITLE_GRAVITY_ENTIRE_SPACE) {
-      DescendantOffsetUtils.getDescendantRect(this, this, tmpRect);
-      final int validTitleBoundsLeft = tmpRect.left + (isRtl ? titleMarginEnd : titleMarginStart);
-      final int validTitleBoundsRight = tmpRect.right - (isRtl ? titleMarginStart : titleMarginEnd);
-      if (TextUtils.isEmpty(collapsingSubtitleHelper.getText())) {
-        collapsingTitleHelper.setCollapsedBoundsForOffsets(
-            validTitleBoundsLeft, titleBoundsTop, validTitleBoundsRight, titleBoundsBottom);
-      } else {
+      final int validTitleBoundsLeft = isRtl ? titleMarginEnd : titleMarginStart;
+      final int validTitleBoundsRight = getWidth() - (isRtl ? titleMarginStart : titleMarginEnd);
+      if (hasTitle && hasSubtitle) {
         collapsingTitleHelper.setCollapsedBoundsForOffsets(
             validTitleBoundsLeft,
-            titleBoundsTop,
+            textBoundsTop,
             validTitleBoundsRight,
-            titleBoundsBottomWithSubtitle);
+            titleBoundsBottom);
         collapsingSubtitleHelper.setCollapsedBoundsForOffsets(
             validTitleBoundsLeft,
             subtitleBoundsTop,
             validTitleBoundsRight,
-            titleBoundsBottom);
+            textBoundsBottom);
+      } else if (hasTitle) {
+        collapsingTitleHelper.setCollapsedBoundsForOffsets(
+            validTitleBoundsLeft, textBoundsTop, validTitleBoundsRight, textBoundsBottom);
+      } else if (hasSubtitle) {
+        collapsingSubtitleHelper.setCollapsedBoundsForOffsets(
+            validTitleBoundsLeft, textBoundsTop, validTitleBoundsRight, textBoundsBottom);
       }
     }
   }
